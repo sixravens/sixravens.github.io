@@ -77,7 +77,7 @@
     /* a section head is display: contents on wide screens, which never
        intersects; watch its number instead */
     rvs.forEach(function (el) {
-      var t = el.matches('.sec-head') ? el.querySelector('.no') : el;
+      var t = el.matches('.sec-head') && el.querySelector('.no') || el;
       t.v2rv = el; io.observe(t);
     });
   }

@@ -29,21 +29,37 @@ placeholder: false   # tags "How an engagement runs" as a placeholder; delete wh
 ---
 ## How we think {#think}
 
-Six Ravens is an independent security research and advisory practice specializing in detection and response, preparedness and independent investigations.
+Six Ravens is an independent security research and advisory practice specializing in detection and response, incident investigations and organizational preparedness. We examine how these capabilities work in practice, bringing together technical evidence and the people, decisions and institutional conditions that shape their effectiveness.
 
-Technology doesn't operate independently of the people and institutions that build and use it. A missed alert may say less about the detection than about what the organization has learned to ignore. A misconfiguration may have been a reasonable decision by someone working with incomplete information. A control may have passed every assessment without anyone asking what it accomplished.
+Our work also encompasses third-party relationships and security culture. We investigate how outside organizations influence a company's security capabilities, and help security teams build the identity, trust and shared purpose that make people more effective together.
 
-> Every failure has a history. Most organizations read only the last page.
+A security program is the product of more than its technology. Its capabilities reflect years of decisions about architecture, investments, staffing, leadership, outside providers and the way people work together. Over time, those decisions establish not only what an organization can do, but what it understands and believes about its ability to do it.
 
-We read the rest: the culture, decisions, incentives, assumptions and habits that shape how an organization operates. The work draws on security engineering, psychology, sociology, economics and history, fields that studied how people think and act long before security existed.
+Those beliefs influence which problems receive attention, what evidence leadership trusts, how people exercise judgment and where organizations invest. They can be well-founded, incomplete or overtaken by changing circumstances. Understanding the difference requires examining the relationships between technical capabilities and the people and institutions surrounding them.
 
-### AI is not a separate problem
+> An organization's understanding of its security is itself part of its security.
 
-AI is changing the security programs organizations operate and the businesses those programs protect. Vendor tools increasingly interpret evidence and recommend actions, while AI-enabled business systems and agents exercise permissions and make decisions of their own.
+Our work draws on security engineering, psychology, sociology, economics and history to investigate how these relationships develop and what they mean in practice. The aim isn't simply to identify what might be wrong. It's to establish what works, understand why, and help organizations make informed decisions about what to preserve, strengthen or change.
 
-We investigate the consequences of those changes: what authority these systems have, how people come to trust their output, what independent evidence exists when they're wrong, and how organizations can respond. Our expertise lies in the security implications of deploying and relying on AI, rather than developing the underlying models.
+AI introduces new dimensions to this work. Security teams increasingly rely on systems that interpret evidence and recommend or take action, while AI-enabled business systems exercise permissions and make consequential decisions of their own. We investigate the authority those systems possess, the assumptions people make about their behavior, and the security consequences of relying on them.
 
 ## What we do {#what}
+
+## When we're useful {#contact}
+
+Organizations engage us for different reasons, and not always because something has gone wrong.
+
+A new security leader inherits a program shaped by decisions they weren't part of and wants to understand what deserves continued confidence. An established team has built substantial capabilities but wants an independent examination of how effectively they work together. A board or executive team needs to understand the security consequences of an investment, a dependency or an assurance on which important decisions rest.
+
+An incident may have been contained and its technical causes identified, yet leave unanswered questions about how the circumstances developed. A response plan may look complete without anyone having experienced the decisions it demands. A growing security organization may have the opportunity to build something stronger than a collection of teams and job descriptions.
+
+In each case, the organization has a consequential question that benefits from an independent examination or experienced outside perspective. We work with security leaders, executive teams, counsel and others responsible for understanding the circumstances and deciding what comes next.
+
+The result depends on the engagement: an independent reconstruction, a clearer account of a program's effectiveness, an understanding of consequential dependencies, experience gained through realistic exercises, or a security culture its members have helped shape.
+
+### The fine print
+
+We're small by design. We take on focused, scoped engagements rather than operating a SOC or providing emergency incident response. We don't sell security products or collect referral fees. Our role is investigative and advisory, with findings and recommendations grounded in evidence.
 
 ## How an engagement runs {#how}
 
@@ -65,18 +81,6 @@ From [*one white raven*](owr), a publication of Six Ravens.
 
 *one white raven* investigates how people create, interact with, and adapt to complex systems—and how those interactions shape what we believe, how we behave, and what ultimately happens. We draw on research across disciplines to examine these relationships, particularly where technology and artificial intelligence are changing their nature.
 
-## When we're useful {#contact}
-
-Most engagements begin with a question that doesn't have an obvious answer. A detection program is meeting its targets, but the people running it have concerns about its effectiveness. An incident has been resolved, yet important questions remain about how it became possible. A new technology or outside provider is taking on responsibilities the organization hasn't had to delegate before. Or a security leader wants to bring a team together around an identity and purpose its members can make their own.
-
-These are different circumstances, but they have something in common: the answer depends on more than examining the technology or reviewing a process. It requires understanding the people, decisions and relationships involved, and how they influence one another.
-
-We follow those questions wherever the evidence leads, whether they concern a particular capability or extend across the organization. What begins as an inquiry into one part of a security program may reveal something consequential somewhere else. Our work connects those findings to decisions that can make a meaningful difference.
-
-### The fine print
-
-We're small by design. We take on focused, scoped engagements rather than operating a SOC or providing emergency incident response. We don't sell security products or collect referral fees. Our role is investigative and advisory, with findings and recommendations grounded in evidence.
-
 ## On the name {#name}
 
 For centuries, ravens have been associated with the Tower of London. According to legend, six ravens must remain there; should they ever leave, the Tower will fall, and the kingdom with it.
@@ -84,4 +88,3 @@ For centuries, ravens have been associated with the Tower of London. According t
 The origins of the legend are less certain than its telling. The ravens remain.
 
 We know better than to mistake a good story for evidence. We also know better than to underestimate the power of one.
-

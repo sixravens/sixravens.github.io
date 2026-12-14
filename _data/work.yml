@@ -12,7 +12,7 @@
 - id: detection
   title: Detection + response
   short: >-
-    Examining how technical capabilities, people and organizational decisions interact to influence what security teams recognize, how they respond and how effectively their programs perform.
+    Establish what an organization's detection and response capabilities can accomplish in practice, what influences their effectiveness, and where changes will make a meaningful difference.
   opening: |
     Detection and response is where a great deal of the security program's accumulated thinking becomes consequential. Architecture, intelligence, staffing, governance and years of decisions about tools and processes ultimately influence what an organization recognizes, what it believes is happening, and what it can do about it. These relationships become particularly important when events depart from expectations.
 
@@ -30,7 +30,7 @@
 - id: investigations
   title: Independent investigations
   short: >-
-    Reconstructing incidents and near misses beyond their immediate technical causes, including the decisions and organizational conditions that made them possible.
+    Reconstruct incidents and near misses beyond their immediate technical causes, establishing what happened, how it became possible, and what the organization can learn from the evidence.
   opening: |
     An incident investigation can establish how an attacker succeeded without fully explaining why the organization was susceptible to the event. Technical findings are essential, but they may leave unanswered questions about the decisions, accumulated assumptions and organizational conditions that contributed to what happened.
 
@@ -50,7 +50,7 @@
 - id: preparedness
   title: Preparedness + exercises
   short: >-
-    Realistic exercises that put plans, people and judgment under pressure, revealing how organizations make decisions when circumstances depart from expectations.
+    Put plans, people and judgment under realistic pressure. Examine how decisions unfold when information is incomplete, responsibilities intersect and events depart from expectations.
   opening: |
     A response plan describes how an organization intends to behave during an incident. The experience of responding is considerably messier. Information arrives incomplete or contradictory, authority becomes uncertain, and the executive asking for an update may need an answer before anyone has enough evidence to provide one.
 
@@ -70,7 +70,7 @@
 - id: third-party
   title: Third-party relationships
   short: >-
-    Investigating the security consequences of relying on SaaS platforms, managed providers and outside organizations whose systems, decisions and commitments have become part of your own.
+    Investigate how outside providers, connected systems and delegated responsibilities influence your own security capabilities, including the consequences of decisions you don't directly control.
   opening: |
     Modern organizations depend on technology and expertise they don't own. SaaS platforms, cloud services, managed security providers and outside specialists often deliver capabilities more effectively than an organization could provide for itself. Those advantages come with relationships that introduce their own constraints, incentives and consequences.
 
@@ -90,7 +90,7 @@
 - id: culture
   title: Security culture + identity
   short: >-
-    Helping security teams build an identity of their own, with shared traditions, technical challenges and experiences that strengthen trust, camaraderie and the confidence to challenge one another.
+    Help security teams build an identity of their own through shared traditions, technical challenges and experiences that strengthen trust, camaraderie and the confidence to challenge one another.
   opening: |
     Security is culture. The people who make up a security organization develop their own expectations, values, habits and ways of working. Those qualities influence how readily someone challenges a decision, whether colleagues trust one another, what the team considers good work and how people respond when circumstances become difficult.
 
