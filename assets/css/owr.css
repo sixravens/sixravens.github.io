@@ -45,7 +45,7 @@ body { font-size: 16px; line-height: 1.75; }
 /* ---------- Masthead (intro page only) ---------- */
 .masthead { padding: 40px 0 0; }
 .masthead-lockup { margin: 0; line-height: 0; }
-.masthead-lockup svg { display: block; width: 100%; height: auto; }
+.masthead-lockup svg { display: block; width: 100%; max-width: 520px; height: auto; }   /* the new 1WR lockup is squarer: keep the old masthead height */
 .masthead-lockup text {
   font-family: var(--font);
   font-size: 176px;
@@ -53,7 +53,7 @@ body { font-size: 16px; line-height: 1.75; }
   fill: #6e6c69;               /* the logo's own raven grey, so the lockup matches */
 }
 .masthead-kicker {
-  margin: 16px 0 0 3.3%;       /* 3.3% = the bar's inset from the logo edge */
+  margin: 16px 0 0;            /* the bar starts at the logo edge */
   color: var(--muted);
   font-size: clamp(1rem, 2.6vw, 1.25rem);
 }
