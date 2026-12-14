@@ -233,7 +233,7 @@
   });
   var motes = [], pings = [];
   var drag = null, hover = -1, visible = false, progress = still ? 1 : 0, last = 0, clock = 0;
-  var next = 3, held = 0, recent = [], down = null;
+  var next = .6, held = 0, recent = [], down = null;   // the first event comes almost at once
 
   function colours() {
     var cs = getComputedStyle(fig);
@@ -328,7 +328,7 @@
   function draw(dt) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
-    var fs = Math.max(11, Math.min(14, W / 38));
+    var fs = Math.max(12, Math.min(15, W / 34));
 
     rings.forEach(function (g) { circle(g); ctx.fillStyle = rgba(col['--fg'], 0.035); ctx.fill(); });
     ctx.save();
@@ -391,8 +391,8 @@
 
     rings.forEach(function (g) {
       circle(g);
-      ctx.lineWidth = 1 + g.hot * 1.5;
-      ctx.strokeStyle = g.hot > 0.05 ? rgba(col['--amber'], 0.4 + 0.6 * g.hot) : rgba(col['--fg'], 0.35);
+      ctx.lineWidth = 1.4 + g.hot * 1.5;
+      ctx.strokeStyle = g.hot > 0.05 ? rgba(col['--amber'], 0.5 + 0.5 * g.hot) : rgba(col['--fg'], 0.6);
       ctx.stroke();
     });
     ctx.font = '400 ' + fs + 'px ' + col.font; ctx.textBaseline = 'middle';
@@ -404,7 +404,7 @@
       var w = ctx.measureText(NAMES[k]).width;
       if (ctx.textAlign === 'left') tx = Math.min(tx, W - w - 6); else if (ctx.textAlign === 'right') tx = Math.max(tx, w + 6); else tx = Math.max(w / 2 + 6, Math.min(W - w / 2 - 6, tx));
       ty = Math.max(fs, Math.min(H - fs, ty));
-      ctx.fillStyle = g.hot > 0.05 ? col['--amber'] : rgba(col['--fg'], 0.8);
+      ctx.fillStyle = g.hot > 0.05 ? col['--amber'] : col['--fg'];
       ctx.fillText(NAMES[k], tx, ty);
     });
   }
@@ -417,7 +417,7 @@
     var dt = Math.min(0.05, (t - (last || t)) / 1000); last = t;
     clock += dt; held = Math.max(0, held - dt);
     progress += (Math.max(progress, scrollProgress()) - progress) * 0.06;
-    if (progress > 0.97 && !drag && !held && (next -= dt) <= 0) { happen(); next = 6.5; }
+    if (progress > 0.55 && !drag && !held && (next -= dt) <= 0) { happen(); next = 6.5; }
     step(dt); draw(dt);
     if (visible) requestAnimationFrame(frame); else last = 0;
   }

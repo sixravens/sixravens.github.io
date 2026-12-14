@@ -8,8 +8,8 @@
      runbook  preparedness: the plan meets the first thing it didn't expect;
               everything after it waits. Several runbooks, in turn.
      web      third-party: a failure somewhere you don't control reaches you.
-     patch    culture: a team people are proud to belong to; its patch
-              stitched in (team names and mottos are drafts).
+     patch    culture: something happens and the team turns up for each
+              other, in a chat, the team's patch behind it.
    Colours come from the figure's section; each runs only while on screen;
    with reduced motion each is drawn once, still. */
 (function () {
@@ -124,7 +124,7 @@
         foes.forEach(function (f) { f.r = Math.max(.08 + f.d * .03, 1.02 - Math.max(0, t - 1 - f.d) * f.v / (T - 2.5)); });
       }
       function draw() {
-        var W = g.W, H = g.H, k = g.col, cx = W * .38, cy = H * .5, R0 = Math.min(W * .34, H * .44);
+        var W = g.W, H = g.H, k = g.col, R0 = Math.min(W * .34, H * .44), span = Math.min(W * .94, 2 * R0 + Math.max(110, R0 * 1.1)), left = (W - span) / 2, cx = left + R0, cy = H * .5;
         var mono = 'px "IBM Plex Mono", ui-monospace, Menlo, monospace', fs = W < 420 ? 10 : 11;
         c.clearRect(0, 0, W, H);
         var fade = t > T - .8 ? (T - t) / .8 : 1;
@@ -164,7 +164,7 @@
           c.beginPath(); c.moveTo(cx + Math.cos(f.a) * 1.02 * R0, cy + Math.sin(f.a) * 1.02 * R0); c.lineTo(fx, fy); c.stroke(); c.setLineDash([]);
         });
         /* the count beside it */
-        var tx = W * .94; c.textAlign = 'right'; c.textBaseline = 'middle'; c.globalAlpha = fade;
+        var tx = left + span; c.textAlign = 'right'; c.textBaseline = 'middle'; c.globalAlpha = fade;
         c.font = '300 ' + (fs * 2.4) + mono; c.fillStyle = k.fg; c.fillText(String(seen), tx, cy - fs * 1.6);
         c.font = '500 ' + fs + mono; c.fillStyle = k.muted; c.fillText('detected ✓', tx, cy + fs * .4);
         c.fillStyle = k.amber; c.font = '600 ' + fs + mono; c.fillText(foes.filter(function (f) { return t >= 1 + f.d; }).length + ' unseen', tx, cy + fs * 2.4);
@@ -218,18 +218,40 @@
       return { reset: reset, step: step, draw: draw, warm: 7 };
     },
 
-    /* culture, in one sentence: a team people are proud to belong to. Its
-       patch, embroidered in: the satin border, the name round the top, the
-       mark in amber thread, the year, the motto on the banner. A different
-       team each time. (Names, marks and mottos are drafts.) */
+    /* culture, in one sentence: something happens, and the team turns up for
+       each other. A chat at an odd hour: one person asks, the others answer
+       one by one, and the last word is the team's motto, which everyone
+       reacts to. The team's patch is worked in four ways, to compare
+       (?team=a|b|c|d, or ?team=patch for the patch alone):
+         b  (the one) the patch sits behind the chat, faint, and comes up at the motto
+         a  everyone's avatar wears the team's mark
+         c  the chat, then the patch stitched in once everyone is there
+         d  roll call: the patch with a place for each person round it, filled
+            as they answer; the banner goes on with the motto
+       (Channel names, people's initials, lines and mottos are drafts.) */
     patch: function (c, g) {
-      var t, T = 9.5, turn = -1, team;
+      var qv = new URLSearchParams(location.search).get('team');
+      var mode = /^(a|b|c|d|patch)$/.test(qv) ? qv : 'b';
+      var t, T, Tc, turn = -1, team, msgs, people, scroll = 0;
       var TEAMS = [
-        { name: 'night shift', motto: 'we were up anyway.', mark: 'mug' },
-        { name: 'blue team', motto: "it's always dns.", mark: 'shield' },
-        { name: 'detection eng', motto: "logs or it didn't happen.", mark: 'eye' }
+        { name: 'night shift', chan: 'night-shift', clock: '02:47', motto: 'we were up anyway.', mark: 'mug',
+          chat: [['mk', 'weird logins on the vpn. anyone up?'], ['jr', 'here'], ['sa', 'pulling the logs'], ['dt', "I'll take comms"], ['jr', "coffee's on"], ['mk', 'we were up anyway.']] },
+        { name: 'blue team', chan: 'blue-team', clock: '09:12', motto: "it's always dns.", mark: 'shield',
+          chat: [['al', "prod is down. who's around?"], ['pk', 'on it'], ['rn', "not the firewall"], ['al', 'not the certs either'], ['pk', 'so…'], ['rn', "it's always dns."]] },
+        { name: 'detection eng', chan: 'detection-eng', clock: '16:40', motto: "logs or it didn't happen.", mark: 'eye',
+          chat: [['ti', 'did we catch tuesday’s thing?'], ['bo', 'yes. 14:02'], ['ti', 'says who?'], ['ev', 'alert, query, timeline ↓'], ['bo', "logs or it didn't happen."]] }
       ];
-      function reset() { t = 0; turn = (turn + 1) % TEAMS.length; team = TEAMS[turn]; }
+      function reset() {
+        t = 0; scroll = 0; turn = (turn + 1) % TEAMS.length; team = TEAMS[turn];
+        var at = .6;
+        msgs = team.chat.map(function (m, i, all) {
+          if (i) at += m[1].length > 12 ? 1.45 : 1.05;
+          return { who: m[0], text: m[1], at: at, alert: !i, motto: i === all.length - 1 };
+        });
+        people = []; team.chat.forEach(function (m) { if (people.indexOf(m[0]) < 0) people.push(m[0]); });
+        Tc = at + 2.4;
+        T = mode === 'patch' ? 9.5 : mode === 'c' ? Tc + 6.8 : Tc + 2.6;
+      }
       function step(dt) { t += dt; if (t > T) reset(); }
       function arcText(txt, r, fs, n) {
         var each = fs * .8 / r, span = each * (txt.length - 1);
@@ -239,6 +261,7 @@
         }
       }
       function star(x, y, r) { c.beginPath(); for (var i = 0; i < 10; i++) { var a = i * Math.PI / 5 - Math.PI / 2, rr = i % 2 ? r * .42 : r; c[i ? 'lineTo' : 'moveTo'](x + Math.cos(a) * rr, y + Math.sin(a) * rr); } c.closePath(); c.fill(); }
+      function rr(x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
       /* each mark at unit size r, centred; amber fill, ink detail */
       var MARKS = {
         mug: function (r, A, D) {
@@ -249,27 +272,10 @@
           [-.35, -.1, .15].forEach(function (x) { c.beginPath(); c.moveTo(r * x, -r * .32); c.bezierCurveTo(r * (x + .12), -r * .5, r * (x - .12), -r * .62, r * x, -r * .82); c.stroke(); });
           c.fillStyle = D; c.fillRect(-r * .38, r * .08, r * .56, r * .08);
         },
-        glass: function (r, A, D) {
-          c.strokeStyle = A; c.lineWidth = r * .16; c.lineCap = 'round';
-          c.beginPath(); c.arc(-r * .15, -r * .15, r * .5, 0, PI2); c.stroke();
-          c.lineWidth = r * .24; c.beginPath(); c.moveTo(r * .22, r * .22); c.lineTo(r * .72, r * .72); c.stroke();
-          c.lineWidth = r * .07; c.beginPath(); c.arc(-r * .15, -r * .15, r * .32, Math.PI * 1.05, Math.PI * 1.45); c.stroke();
-          c.fillStyle = A; c.beginPath(); c.arc(-r * .15, -r * .02, r * .06, 0, PI2); c.fill(); c.beginPath(); c.arc(-r * .27, -r * .22, r * .05, 0, PI2); c.fill(); c.beginPath(); c.arc(-r * .03, -r * .22, r * .05, 0, PI2); c.fill();
-        },
         shield: function (r, A, D) {
           c.fillStyle = A; c.beginPath(); c.moveTo(0, -r * .85); c.lineTo(r * .7, -r * .55); c.lineTo(r * .62, r * .2); c.quadraticCurveTo(r * .45, r * .65, 0, r * .9); c.quadraticCurveTo(-r * .45, r * .65, -r * .62, r * .2); c.lineTo(-r * .7, -r * .55); c.closePath(); c.fill();
           c.fillStyle = D; c.beginPath(); c.arc(0, -r * .12, r * .17, 0, PI2); c.fill();
           c.beginPath(); c.moveTo(-r * .1, -r * .02); c.lineTo(r * .1, -r * .02); c.lineTo(r * .15, r * .42); c.lineTo(-r * .15, r * .42); c.closePath(); c.fill();
-        },
-        pencil: function (r, A, D) {
-          c.save(); c.rotate(-Math.PI / 4);
-          c.fillStyle = A; c.fillRect(-r * .55, -r * .17, r * .95, r * .34);
-          c.fillStyle = D; c.fillRect(-r * .7, -r * .17, r * .1, r * .34);
-          c.fillStyle = A; c.fillRect(-r * .85, -r * .17, r * .13, r * .34);
-          c.beginPath(); c.moveTo(r * .42, -r * .17); c.lineTo(r * .8, 0); c.lineTo(r * .42, r * .17); c.closePath(); c.fill();
-          c.fillStyle = D; c.beginPath(); c.moveTo(r * .66, -r * .06); c.lineTo(r * .8, 0); c.lineTo(r * .66, r * .06); c.closePath(); c.fill();
-          c.fillRect(-r * .55, -r * .02, r * .95, r * .04);
-          c.restore();
         },
         eye: function (r, A, D) {
           c.fillStyle = A; c.beginPath(); c.moveTo(-r * .85, 0); c.quadraticCurveTo(0, -r * .75, r * .85, 0); c.quadraticCurveTo(0, r * .75, -r * .85, 0); c.fill();
@@ -279,49 +285,148 @@
           [-.5, -.17, .17, .5].forEach(function (x) { c.beginPath(); c.moveTo(r * x, -r * .44 + Math.abs(x) * r * .2); c.lineTo(r * x * 1.25, -r * .68 + Math.abs(x) * r * .2); c.stroke(); });
         }
       };
-      function draw() {
-        var W = g.W, H = g.H, k = g.col, mono = '"IBM Plex Mono", ui-monospace, Menlo, monospace';
-        c.clearRect(0, 0, W, H);
-        var fade = t > T - .7 ? (T - t) / .7 : 1, R0 = Math.min(W * .28, H * .42), cx = W / 2, cy = H * .47;
+      var k, mono = '"IBM Plex Mono", ui-monospace, Menlo, monospace', sans;
+
+      /* the patch, embroidered in over tt seconds; bt: seconds since the banner started (< 0: none) */
+      function drawPatch(cx, cy, R0, tt, fade, bwMax, bt) {
         c.save(); c.translate(cx, cy); c.rotate(Math.sin(t * .5) * .025);
-        c.globalAlpha = fade; c.lineCap = 'round';
-        /* the field and the satin border, sewn round */
-        var q1 = ease(t / 1.2), a1 = -Math.PI / 2, a2 = a1 + PI2 * q1;
+        c.globalAlpha = fade; c.lineCap = 'butt';
+        var q1 = ease(tt / 1.2), a1 = -Math.PI / 2, a2 = a1 + PI2 * q1;
         c.fillStyle = k.fg; c.globalAlpha = .07 * fade * q1; c.beginPath(); c.arc(0, 0, R0 * .74, 0, PI2); c.fill();
-        c.globalAlpha = .9 * fade; c.strokeStyle = k.fg; c.lineWidth = R0 * .06; c.lineCap = 'butt';
+        c.globalAlpha = .9 * fade; c.strokeStyle = k.fg; c.lineWidth = R0 * .06;
         c.beginPath(); c.arc(0, 0, R0 * .97, a1, a2); c.stroke();
         c.strokeStyle = k.bg; c.lineWidth = 1; c.setLineDash([2, 3]); c.globalAlpha = .6 * fade;
         c.beginPath(); c.arc(0, 0, R0 * .97, a1, a2); c.stroke(); c.setLineDash([]);
         c.globalAlpha = .55 * fade; c.strokeStyle = k.fg; c.setLineDash([3, 3]);
-        if (t > .8) { c.beginPath(); c.arc(0, 0, R0 * .74, a1, a1 + PI2 * ease((t - .8) / 1)); c.stroke(); }
+        if (tt > .8) { c.beginPath(); c.arc(0, 0, R0 * .74, a1, a1 + PI2 * ease((tt - .8) / 1)); c.stroke(); }
         c.setLineDash([]);
-        /* the name round the top, a star either side */
-        var fs = Math.max(9, R0 * .12);
+        var fs = Math.max(8, R0 * .12);
         c.globalAlpha = fade; c.fillStyle = k.fg; c.font = '700 ' + fs + 'px ' + mono; c.textAlign = 'center'; c.textBaseline = 'middle';
-        if (t > 1.4) arcText(team.name.toUpperCase(), R0 * .855, fs, Math.floor((t - 1.4) * 16));
-        if (t > 2.3) { c.fillStyle = k.amber; star(-R0 * .855, R0 * .02, R0 * .055); star(R0 * .855, R0 * .02, R0 * .055); }
-        /* the mark, embroidered in from left to right */
-        if (t > 2.5) {
-          var q = ease((t - 2.5) / 1.4), mr = R0 * .36;
+        if (tt > 1.4) arcText(team.name.toUpperCase(), R0 * .855, fs, Math.floor((tt - 1.4) * 16));
+        if (tt > 2.3) { c.fillStyle = k.amber; star(-R0 * .855, R0 * .02, R0 * .055); star(R0 * .855, R0 * .02, R0 * .055); }
+        if (tt > 2.5) {
+          var q = ease((tt - 2.5) / 1.4), mr = R0 * .36;
           c.save(); c.beginPath(); c.rect(-mr * 1.2, -mr * 1.2, mr * 2.4 * q, mr * 2.4); c.clip();
           c.translate(0, -R0 * .06); MARKS[team.mark](mr, k.amber, k.bg);
           c.restore();
         }
-        if (t > 3.6) { c.globalAlpha = fade * ease((t - 3.6) / .5); c.fillStyle = k.muted; c.font = '600 ' + (fs * .75) + 'px ' + mono; c.fillText('EST. ' + new Date().getFullYear(), 0, R0 * .48); }
+        if (tt > 3.6) { c.globalAlpha = fade * ease((tt - 3.6) / .5); c.fillStyle = k.muted; c.font = '600 ' + (fs * .75) + 'px ' + mono; c.fillText('EST. ' + new Date().getFullYear(), 0, R0 * .48); }
         c.restore();
-        /* the motto on the banner across the foot, tails folded behind */
-        if (t > 4.2) {
-          var p = ease((t - 4.2) / .6), bw = Math.min(W * .86, R0 * 2.5) * p, bh = R0 * .3, by = cy + R0 * .84;
-          c.globalAlpha = fade;
+        if (bt >= 0) {
+          var p = ease(bt / .6), bw = Math.min(bwMax, R0 * 2.5) * p, bh = R0 * .3, by = cy + R0 * .84;
           c.fillStyle = k.amber; c.globalAlpha = .55 * fade;
           [-1, 1].forEach(function (sd) { var x = cx + sd * bw / 2; c.beginPath(); c.moveTo(x, by - bh * .3); c.lineTo(x + sd * bh * .9, by - bh * .3); c.lineTo(x + sd * bh * .6, by + bh * .2); c.lineTo(x + sd * bh * .9, by + bh * .7); c.lineTo(x, by + bh * .7); c.closePath(); c.fill(); });
           c.globalAlpha = fade; c.fillRect(cx - bw / 2, by - bh / 2, bw, bh);
           c.strokeStyle = k.bg; c.setLineDash([2, 3]); c.globalAlpha = .5 * fade; c.strokeRect(cx - bw / 2 + 3, by - bh / 2 + 3, bw - 6, bh - 6); c.setLineDash([]);
-          if (p >= 1) { c.globalAlpha = fade; c.fillStyle = '#0d0c0d'; c.font = '700 ' + Math.max(10, R0 * .13) + 'px ' + mono; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(team.motto, cx, by + 1); }
+          if (p >= 1) {
+            var bf = Math.max(9, R0 * .13); c.font = '700 ' + bf + 'px ' + mono;
+            while (bf > 7 && c.measureText(team.motto).width > bw - bh) { bf -= .5; c.font = '700 ' + bf + 'px ' + mono; }
+            c.globalAlpha = fade; c.fillStyle = '#0d0c0d'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(team.motto, cx, by + 1);
+          }
         }
-        c.globalAlpha = 1; c.lineCap = 'butt'; c.lineWidth = 1;
+        c.globalAlpha = 1; c.lineWidth = 1;
       }
-      return { reset: reset, step: step, draw: draw, warm: 6 };
+
+      /* a person: initials in a ring; badge: the team's mark worn at the shoulder */
+      function avatar(x, y, r, who, badge, A) {
+        c.globalAlpha = A * .12; c.fillStyle = k.fg; c.beginPath(); c.arc(x, y, r, 0, PI2); c.fill();
+        c.globalAlpha = A * .7; c.strokeStyle = k.fg; c.lineWidth = 1; c.beginPath(); c.arc(x, y, r, 0, PI2); c.stroke();
+        c.globalAlpha = A; c.fillStyle = k.fg; c.font = '600 ' + (r * .78) + 'px ' + mono; c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.fillText(who, x, y + r * .04);
+        if (badge) {
+          var bx = x + r * .8, by = y + r * .74, br = r * .6;
+          c.fillStyle = k.bg; c.beginPath(); c.arc(bx, by, br, 0, PI2); c.fill();
+          c.save(); c.translate(bx, by); MARKS[team.mark](br * .78, k.amber, k.bg); c.restore();
+        }
+      }
+      function wrap(text, maxW) {
+        var ws = text.split(' '), lines = [], cur = '';
+        ws.forEach(function (w) { var tr = cur ? cur + ' ' + w : w; if (cur && c.measureText(tr).width > maxW) { lines.push(cur); cur = w; } else cur = tr; });
+        lines.push(cur); return lines;
+      }
+      /* the thread in the box x0,y0,w,h; o.badges: avatars wear the mark */
+      function drawChat(x0, y0, w, h, A, o) {
+        var fs = Math.max(11.5, Math.min(14.5, h / 13, w / 24)), lh = fs * 1.28, ar = fs * .95, gap = fs * .5, pad = fs * .48, hdr = fs * 2;
+        c.textBaseline = 'middle';
+        c.globalAlpha = A; c.fillStyle = k.muted; c.font = '600 ' + (fs * .82) + 'px ' + mono;
+        c.textAlign = 'left'; c.fillText('# ' + team.chan, x0, y0 + hdr * .38);
+        c.textAlign = 'right'; c.fillText(team.clock, x0 + w, y0 + hdr * .38);
+        var tx = x0 + ar * 2 + gap, maxW = x0 + w - tx - pad * 2;
+        c.font = '500 ' + fs + 'px ' + sans;
+        var rows = [];
+        msgs.forEach(function (m) { if (t >= m.at) rows.push({ m: m, lines: wrap(m.text, maxW), age: t - m.at }); });
+        var nx = msgs[rows.length];
+        if (nx && rows.length && nx.at - t < .75) rows.push({ m: nx, typing: true, lines: [''], age: .75 - (nx.at - t) });
+        var total = 0;
+        rows.forEach(function (r) { r.h = r.lines.length * lh + pad * 2; total += r.h + gap; if (r.m.motto && !r.typing) total += fs * 1.9; });
+        var avail = h - hdr, target = Math.max(0, total - avail);
+        scroll = still ? target : scroll + (target - scroll) * .12;
+        c.save(); c.beginPath(); c.rect(x0 - 2, y0 + hdr, w + 4, avail); c.clip();
+        var y = y0 + hdr - scroll;
+        rows.forEach(function (r) {
+          var ap = ease(r.age / .3), yy = y + (1 - ap) * 8, top = Math.min(1, Math.max(0, (yy - y0 - hdr) / (r.h * .7) + 1));
+          var a = A * ap * top, prev = rows.indexOf(r) ? rows[rows.indexOf(r) - 1].m.who : null;
+          if (r.m.who !== prev) avatar(x0 + ar, yy + ar * 1.02, ar, r.m.who, o.badges, a);
+          c.font = (r.m.motto ? '700 ' : '500 ') + fs + 'px ' + (r.m.motto ? mono : sans);
+          var bw = r.typing ? fs * 3.2 : Math.max.apply(null, r.lines.map(function (l) { return c.measureText(l).width; })) + pad * 2;
+          rr(tx, yy, bw, r.h, Math.min(r.h / 2, fs * .9));
+          if (r.m.motto && !r.typing) { c.globalAlpha = a; c.fillStyle = k.amber; c.fill(); }
+          else { c.globalAlpha = a * (r.m.alert ? 1 : .45); c.strokeStyle = r.m.alert ? k.amber : k.fg; c.lineWidth = r.m.alert ? 1.4 : 1; c.stroke(); }
+          c.globalAlpha = a; c.textAlign = 'left';
+          if (r.typing) {
+            for (var i = 0; i < 3; i++) { c.globalAlpha = a * (.35 + .65 * Math.max(0, Math.sin(t * 7 - i * .9))); c.fillStyle = k.fg; c.beginPath(); c.arc(tx + fs * .95 + i * fs * .65, yy + r.h / 2, fs * .16, 0, PI2); c.fill(); }
+          } else {
+            c.fillStyle = r.m.motto ? '#0d0c0d' : k.fg;
+            r.lines.forEach(function (l, i) { c.fillText(l, tx + pad, yy + pad + lh * (i + .5)); });
+          }
+          y += r.h + gap;
+          if (r.m.motto && !r.typing) {
+            var n = Math.min(people.length, Math.max(0, Math.floor((r.age - .5) * 5)));
+            if (n) {
+              var ph = fs * 1.5, pw = fs * 3.4, py = y - gap * .3;
+              c.globalAlpha = a; rr(tx, py, pw, ph, ph / 2); c.strokeStyle = k.amber; c.lineWidth = 1; c.stroke();
+              c.save(); c.translate(tx + ph * .55, py + ph / 2); MARKS[team.mark](ph * .3, k.amber, k.bg); c.restore();
+              c.globalAlpha = a; c.fillStyle = k.fg; c.font = '600 ' + (fs * .85) + 'px ' + mono; c.textAlign = 'left'; c.fillText(String(n), tx + ph * 1.05, py + ph / 2 + 1);
+            }
+            y += fs * 1.9;
+          }
+        });
+        c.restore(); c.globalAlpha = 1; c.lineWidth = 1;
+      }
+
+      function draw() {
+        var W = g.W, H = g.H;
+        k = g.col; sans = sans || getComputedStyle(document.body).fontFamily;
+        c.clearRect(0, 0, W, H);
+        var fade = t > T - .7 ? Math.max(0, (T - t) / .7) : 1, last = msgs[msgs.length - 1], said = t - last.at;
+        if (mode === 'patch') { var R0 = Math.min(W * .28, H * .42); drawPatch(W / 2, H * .47, R0, t, fade, W * .86, t - 4.2); return; }
+        var cw = Math.min(W, 460), cx0 = (W - cw) / 2;
+        if (mode === 'a') drawChat(cx0, 4, cw, H - 8, fade, { badges: true });
+        if (mode === 'b') {
+          var Rb = Math.min(W * .4, H * .56);
+          drawPatch(W / 2, H * .5, Rb, 99, fade * (said > 0 ? .1 + .22 * ease(said / .8) : .1), W, -1);
+          drawChat(cx0, 4, cw, H - 8, fade, { badges: false });
+        }
+        if (mode === 'c') {
+          if (t < Tc + .5) drawChat(cx0, 4, cw, H - 8, Math.min(fade, 1 - ease((t - Tc) / .5)), { badges: false });
+          if (t > Tc) { var Rc = Math.min(W * .28, H * .42); drawPatch(W / 2, H * .47, Rc, (t - Tc) * 1.3, fade, W * .86, (t - Tc) * 1.3 - 4.2); }
+        }
+        if (mode === 'd') {
+          var Rd = Math.min(H * .3, W * .17), pcx = Rd * 1.42 + 2, pcy = H * .46;
+          var n = people.length;
+          drawPatch(pcx, pcy, Rd, 99, fade, Rd * 2.2, said >= 0 ? said : -1);
+          people.forEach(function (p, i) {
+            var first = msgs.filter(function (m) { return m.who === p; })[0], inn = t >= first.at;
+            var an = -Math.PI * .95 + i * (Math.PI * .9) / Math.max(1, n - 1), ax = pcx + Math.cos(an) * Rd * 1.22, ay = pcy + Math.sin(an) * Rd * 1.22, r = Math.max(9, Rd * .2);
+            if (inn) avatar(ax, ay, r * (1 + .25 * Math.max(0, 1 - (t - first.at) / .3)), p, false, fade);
+            else { c.globalAlpha = fade * .45; c.strokeStyle = k.fg; c.setLineDash([2, 3]); c.beginPath(); c.arc(ax, ay, r, 0, PI2); c.stroke(); c.setLineDash([]); }
+          });
+          var dx = pcx + Rd * 1.55;
+          drawChat(dx, 4, Math.min(W - dx, 400), H - 8, fade, { badges: false });
+        }
+        c.globalAlpha = 1;
+      }
+      return { reset: reset, step: step, draw: draw, warm: 9 };
     },
 
     web: function (c, g) {
