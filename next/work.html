@@ -9,23 +9,35 @@ description: >-
   institutional forces whose interactions produce outcomes that no one
   necessarily anticipated.
 ---
-{%- comment %}The words are in _copy/work.md and _data/work.yml; this file is only the layout.
-Each area is in four parts (see the head of _data/work.yml), each in its own place:
-the opening in two columns, the engagement as cards, then the pull and the
-result in one column.{% endcomment -%}
+{%- comment %}Work, in the composition of the home page. The
+words are in _copy/work.md and _data/work.yml. The
+setting is the home page's: an opening with the five listed in it (as /next/work), then each area
+as a v2 section: its number and title, the short line as the lead, the
+opening, the engagement as numbered cards, and the pull with the result set
+together in a panel. The page stays on ink (the full-width flips to paper were hard on the eyes);
+the closing panel is an amber outline, drawn in from the left (paper was
+blinding).
+Each area's opening is stacked beside its engagement, set as a compact list
+rather than cards. Beside each lead, a figure that needs no explaining:
+numbers, clock times, a familiar shape (assets/js/w3.js).
+The amber labels over the headings: _data/w3.yml. Motion: assets/js/v2.js; styles: the work v3 block of
+sr.css.{% endcomment -%}
+<script>document.documentElement.classList.add('v2js');</script>
+<canvas class="v2-motes" aria-hidden="true"></canvas>
 {%- include copy.html name="work" -%}
-<section class="opening">
+<section class="opening v2-hero w3-hero" aria-labelledby="w-title">
   <div class="wrap">
-    <h1>{{ copy.title | markdownify | remove: '<p>' | remove: '</p>' | strip }}</h1>
-    <div class="opening-text">
-      <p class="lede">{{ copy.lede | markdownify | remove: '<p>' | remove: '</p>' | strip }}</p>
-      {%- if copy.intro %}
-      <p class="intro">{{ copy.intro | markdownify | remove: '<p>' | remove: '</p>' | strip }}</p>
-      {%- endif %}
-      <nav class="toc" aria-label="On this page">
-        <ol>
+    <p class="v2-kicker lc rv">what we do</p>
+    <h1 id="w-title" class="v2-words">Five kinds of work.<br>One way of looking.</h1>
+    <div class="w3-intro">
+      <div class="opening-text">
+        <p class="lede rv" style="--d: 700ms">{{ copy.lede | markdownify | remove: '<p>' | remove: '</p>' | strip }}</p>
+        <p class="intro rv" style="--d: 850ms">{{ copy.intro | markdownify | remove: '<p>' | remove: '</p>' | strip }}</p>
+      </div>
+      <nav aria-label="On this page">
+        <ol class="w3-index rv-group">
           {%- for a in site.data.work %}
-          <li><a href="#{{ a.id }}"><span class="no">{{ forloop.index0 | prepend: '00' }}</span><span>{{ a.title }}</span></a></li>
+          <li class="rv"><a href="#{{ a.id }}"><span class="no">{{ forloop.index | prepend: '00' }}</span><span class="w3-index-t">{{ a.title }}</span><span class="w3-index-ar" aria-hidden="true">&darr;</span></a></li>
           {%- endfor %}
         </ol>
       </nav>
@@ -33,29 +45,36 @@ result in one column.{% endcomment -%}
   </div>
 </section>
 
-{% for a in site.data.work %}
-{%- assign odd = forloop.index0 | modulo: 2 %}
-<section class="sec work-area{% if odd == 1 %} alt{% endif %}" aria-labelledby="{{ a.id }}">
+{%- for a in site.data.work %}
+{%- assign alt = forloop.index0 | modulo: 2 %}
+{%- case a.id %}{% when 'detection' %}{% assign fig = 'radar' %}{% when 'investigations' %}{% assign fig = 'rewind' %}{% when 'preparedness' %}{% assign fig = 'runbook' %}{% when 'third-party' %}{% assign fig = 'web' %}{% else %}{% assign fig = 'patch' %}{% endcase %}
+<section class="sec v2 w3-area{% if alt == 1 %} alt{% endif %}" aria-labelledby="{{ a.id }}">
   <div class="wrap">
-    <div class="sec-head"><span class="no">{{ forloop.index0 | prepend: '00' }}</span><h2 id="{{ a.id }}">{{ a.title }}</h2></div>
-    <div class="sec-body wa">
-      <div class="cols">
-        {{ a.opening | markdownify }}
+    <div class="sec-head rv"><p class="v2-kicker lc">{{ site.data.w3[a.id] }}</p><span class="no">{{ forloop.index | prepend: '00' }}</span><h2 id="{{ a.id }}" class="v2-words">{{ a.title }}</h2></div>
+    <div class="sec-body">
+      <div class="w3-top">
+        <p class="v2-lead rv">{{ a.short }}</p>
+        <figure class="w3-fig rv" data-fig="{{ fig }}" aria-hidden="true"><canvas></canvas></figure>
       </div>
-      <ul class="cases">
-        {%- assign items = a.engagement | markdownify | split: '<li>' -%}
-        {%- for li in items offset: 1 %}
-        {%- assign it = li | remove: '</li>' | remove: '</ul>' | strip -%}
-        {%- assign lead = it | split: '</strong>' | first -%}
-        {%- assign rest = it | remove_first: lead | remove_first: '</strong>' | strip %}
-        <li><h3>{{ lead | remove: '<strong>' | strip }}</h3><p>{{ rest }}</p></li>
-        {%- endfor %}
-      </ul>
-      <div class="wa-close">
+      <div class="w3-body">
+        <div class="w3-open rv">{{ a.opening | markdownify }}</div>
+        <ol class="w3-list rv-group">
+          {%- assign items = a.engagement | markdownify | split: '<li>' -%}
+          {%- for li in items offset: 1 %}
+          {%- assign it = li | remove: '</li>' | remove: '</ul>' | strip -%}
+          {%- assign lead = it | split: '</strong>' | first -%}
+          {%- assign rest = it | remove_first: lead | remove_first: '</strong>' | strip %}
+          <li class="rv"><span class="no">{{ forloop.index | prepend: '0' }}</span><span><b>{{ lead | remove: '<strong>' | strip }}</b> {{ rest }}</span></li>
+          {%- endfor %}
+        </ol>
+      </div>
+      <div class="w3-close rv">
         <p class="pull">{{ a.pull | markdownify | remove: '<p>' | remove: '</p>' | strip }}</p>
-        {{ a.result | markdownify }}
+        <div class="w3-result">{{ a.result | markdownify }}</div>
       </div>
     </div>
   </div>
 </section>
-{% endfor %}
+{%- endfor %}
+<script src="/assets/js/w3.js?v={{ site.time | date: '%s' }}" defer></script>
+<script src="/assets/js/v2.js?v={{ site.time | date: '%s' }}" defer></script>

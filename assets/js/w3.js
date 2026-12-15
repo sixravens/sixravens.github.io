@@ -1,4 +1,4 @@
-/* Work v3 (/next/v3/work/): a figure beside each area's lead, each its own
+/* Work (/next/work): a figure beside each area's lead, each its own
    device and each saying one sentence at a glance, in the house materials
    (line, amber, mono numbers):
      radar    detection: what you watch, you see; the one that matters
@@ -221,17 +221,10 @@
     /* culture, in one sentence: something happens, and the team turns up for
        each other. A chat at an odd hour: one person asks, the others answer
        one by one, and the last word is the team's motto, which everyone
-       reacts to. The team's patch is worked in four ways, to compare
-       (?team=a|b|c|d, or ?team=patch for the patch alone):
-         b  (the one) the patch sits behind the chat, faint, and comes up at the motto
-         a  everyone's avatar wears the team's mark
-         c  the chat, then the patch stitched in once everyone is there
-         d  roll call: the patch with a place for each person round it, filled
-            as they answer; the banner goes on with the motto
+       reacts to. The team's patch sits behind the chat, faint, and comes up
+       at the motto.
        (Channel names, people's initials, lines and mottos are drafts.) */
     patch: function (c, g) {
-      var qv = new URLSearchParams(location.search).get('team');
-      var mode = /^(a|b|c|d|patch)$/.test(qv) ? qv : 'b';
       var t, T, Tc, turn = -1, team, msgs, people, scroll = 0;
       var TEAMS = [
         { name: 'night shift', chan: 'night-shift', clock: '02:47', motto: 'we were up anyway.', mark: 'mug',
@@ -250,7 +243,7 @@
         });
         people = []; team.chat.forEach(function (m) { if (people.indexOf(m[0]) < 0) people.push(m[0]); });
         Tc = at + 2.4;
-        T = mode === 'patch' ? 9.5 : mode === 'c' ? Tc + 6.8 : Tc + 2.6;
+        T = Tc + 2.6;
       }
       function step(dt) { t += dt; if (t > T) reset(); }
       function arcText(txt, r, fs, n) {
@@ -399,31 +392,9 @@
         k = g.col; sans = sans || getComputedStyle(document.body).fontFamily;
         c.clearRect(0, 0, W, H);
         var fade = t > T - .7 ? Math.max(0, (T - t) / .7) : 1, last = msgs[msgs.length - 1], said = t - last.at;
-        if (mode === 'patch') { var R0 = Math.min(W * .28, H * .42); drawPatch(W / 2, H * .47, R0, t, fade, W * .86, t - 4.2); return; }
-        var cw = Math.min(W, 460), cx0 = (W - cw) / 2;
-        if (mode === 'a') drawChat(cx0, 4, cw, H - 8, fade, { badges: true });
-        if (mode === 'b') {
-          var Rb = Math.min(W * .4, H * .56);
-          drawPatch(W / 2, H * .5, Rb, 99, fade * (said > 0 ? .1 + .22 * ease(said / .8) : .1), W, -1);
-          drawChat(cx0, 4, cw, H - 8, fade, { badges: false });
-        }
-        if (mode === 'c') {
-          if (t < Tc + .5) drawChat(cx0, 4, cw, H - 8, Math.min(fade, 1 - ease((t - Tc) / .5)), { badges: false });
-          if (t > Tc) { var Rc = Math.min(W * .28, H * .42); drawPatch(W / 2, H * .47, Rc, (t - Tc) * 1.3, fade, W * .86, (t - Tc) * 1.3 - 4.2); }
-        }
-        if (mode === 'd') {
-          var Rd = Math.min(H * .3, W * .17), pcx = Rd * 1.42 + 2, pcy = H * .46;
-          var n = people.length;
-          drawPatch(pcx, pcy, Rd, 99, fade, Rd * 2.2, said >= 0 ? said : -1);
-          people.forEach(function (p, i) {
-            var first = msgs.filter(function (m) { return m.who === p; })[0], inn = t >= first.at;
-            var an = -Math.PI * .95 + i * (Math.PI * .9) / Math.max(1, n - 1), ax = pcx + Math.cos(an) * Rd * 1.22, ay = pcy + Math.sin(an) * Rd * 1.22, r = Math.max(9, Rd * .2);
-            if (inn) avatar(ax, ay, r * (1 + .25 * Math.max(0, 1 - (t - first.at) / .3)), p, false, fade);
-            else { c.globalAlpha = fade * .45; c.strokeStyle = k.fg; c.setLineDash([2, 3]); c.beginPath(); c.arc(ax, ay, r, 0, PI2); c.stroke(); c.setLineDash([]); }
-          });
-          var dx = pcx + Rd * 1.55;
-          drawChat(dx, 4, Math.min(W - dx, 400), H - 8, fade, { badges: false });
-        }
+        var cw = Math.min(W, 460), cx0 = (W - cw) / 2, Rb = Math.min(W * .4, H * .56);
+        drawPatch(W / 2, H * .5, Rb, 99, fade * (said > 0 ? .1 + .22 * ease(said / .8) : .1), W, -1);
+        drawChat(cx0, 4, cw, H - 8, fade, { badges: false });
         c.globalAlpha = 1;
       }
       return { reset: reset, step: step, draw: draw, warm: 9 };

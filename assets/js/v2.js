@@ -1,4 +1,4 @@
-/* Home v2 motion (/next/v2). No library. Everything marked .rv arrives as it
+/* Home v2 motion (/next/). No library. Everything marked .rv arrives as it
    scrolls into view; headings arrive a word at a time; section numbers roll
    like a scoreboard; "understanding." decodes itself; signals drift over the
    whole page; beliefs beside the opening are red-teamed; in 003 each

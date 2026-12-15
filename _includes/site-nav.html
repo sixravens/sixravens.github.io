@@ -4,7 +4,7 @@
 {%- assign mark = include.mark | default: site.nav_mark -%}
 {%- assign alt = include.alt | default: site.nav_alt -%}
 {%- assign home = include.home -%}
-{%- comment %}home_url= and work_url= point the home and work links elsewhere (the v3 exploration).{% endcomment -%}
+{%- comment %}home_url= and work_url= point the home and work links elsewhere (unused since v3 became /next/).{% endcomment -%}
 {%- capture nav_home %}{% if include.home_url %}{{ include.home_url }}{% else %}{{ site.sr_url }}/{% endif %}{% endcapture -%}
 {%- capture nav_work %}{% if include.work_url %}{{ include.work_url }}{% else %}{{ site.sr_url }}/work{% endif %}{% endcapture -%}
 {%- unless home %}{% assign home = site.sr_url | append: '/' %}{% endunless -%}
